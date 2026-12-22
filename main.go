@@ -42,29 +42,12 @@ func handleConnection(conn net.Conn) {
 			return
 		}
 
-		if err := writeReply(writer, args); err != nil {
-			return
+		if strings.ToUpper(args[0]) == "PING" {
+			writeSimple(writer, "PONG")
+		} else {
+			writeError(writer, "ERR unknown command '"+args[0]+"'")
 		}
-		if err := writer.Flush(); err != nil {
-			return
-		}
+		writer.Flush()
 	}
 }
 
-func writeReply(w *bufio.Writer, args []string) error {
-	if !strings.EqualFold(args[0], "PING") {
-		_, err := w.WriteString("-ERR unknown command\r\n")
-		return err
-	}
-	switch len(args) {
-	case 1:
-		_, err := w.WriteString("+PONG\r\n")
-		return err
-	case 2:
-		_, err := fmt.Fprintf(w, "$%d\r\n%s\r\n", len(args[1]), args[1])
-		return err
-	default:
-		_, err := w.WriteString("-ERR wrong number of arguments for 'ping' command\r\n")
-		return err
-	}
-}
