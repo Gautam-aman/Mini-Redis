@@ -1,5 +1,10 @@
 package main
 
+import (
+	"fmt"
+	"net"
+)
+
 func main(){
 
 	listerner , err := net.Listen("tcp", ":6379")
