@@ -10,6 +10,8 @@ import (
 
 func main() {
 
+	store := NewStore()
+
 	listener, err := net.Listen("tcp", ":6379")
 	if err != nil {
 		panic(err)
@@ -24,7 +26,7 @@ func main() {
 			continue
 		}
 
-		go handleConnection(conn)
+		go handleConnection(conn, store)
 	}
 }
 
@@ -36,17 +38,11 @@ func handleConnection(conn net.Conn) {
 	for {
 		args, err := readCommand(reader)
 		if err != nil {
-			if err != io.EOF {
-				fmt.Println("read error:", err)
-			}
+			fmt.Println("client stopped:", err)
 			return
 		}
 
-		if strings.ToUpper(args[0]) == "PING" {
-			writeSimple(writer, "PONG")
-		} else {
-			writeError(writer, "ERR unknown command '"+args[0]+"'")
-		}
+		handleCommand(args, store, writer)
 		writer.Flush()
 	}
 }
